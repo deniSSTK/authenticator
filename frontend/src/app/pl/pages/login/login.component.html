@@ -1,0 +1,66 @@
+<main class="auth">
+  <section class="auth__card" aria-labelledby="login-title">
+    <a class="auth__brand" routerLink="/" aria-label="Authenticator home">
+      <span class="auth__brand-mark" aria-hidden="true">A</span>
+      <span>Authenticator</span>
+    </a>
+    <div class="auth__heading">
+      <p class="auth__eyebrow">WELCOME BACK</p>
+      <h1 id="login-title">Sign in to your account</h1>
+      <p class="auth__subtitle">Your secure vault is just a moment away.</p>
+    </div>
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      @if (logoutFailed()) {
+        <p class="auth__form-error" role="status">
+          You were signed out, but the server could not confirm the logout.
+        </p>
+      }
+      @if (errorMessage()) {
+        <p class="auth__form-error" role="alert">{{ errorMessage() }}</p>
+      }
+      <label for="email">Email address</label>
+      <input
+        id="email"
+        type="email"
+        autocomplete="email"
+        formControlName="email"
+        placeholder="you@example.com"
+      />
+      @if (form.controls.email.touched && form.controls.email.invalid) {
+        <p class="auth__field-error">Enter a valid email address.</p>
+      }
+      <label for="password">Password</label>
+      <div class="auth__password-input">
+        <input
+          id="password"
+          [type]="showPassword() ? 'text' : 'password'"
+          autocomplete="current-password"
+          formControlName="password"
+          placeholder="Enter your password"
+        />
+        <button
+          class="auth__visibility-button"
+          type="button"
+          (click)="showPassword.update((value) => !value)"
+          [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+        >
+          {{ showPassword() ? 'Hide' : 'Show' }}
+        </button>
+      </div>
+      @if (form.controls.password.touched && form.controls.password.invalid) {
+        <p class="auth__field-error">Password is required.</p>
+      }
+      <button class="auth__submit-button" type="submit" [disabled]="pending()">
+        @if (pending()) {
+          <span class="auth__spinner" aria-hidden="true"></span> Signing in…
+        } @else {
+          Sign in
+        }
+      </button>
+    </form>
+    <p class="auth__form-footer">
+      New to Authenticator?
+      <a routerLink="/register" queryParamsHandling="preserve">Create an account</a>
+    </p>
+  </section>
+</main>

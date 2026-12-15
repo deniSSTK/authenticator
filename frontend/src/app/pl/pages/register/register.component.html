@@ -1,0 +1,84 @@
+<main class="auth">
+  <section class="auth__card" aria-labelledby="register-title">
+    <a class="auth__brand" routerLink="/" aria-label="Authenticator home">
+      <span class="auth__brand-mark" aria-hidden="true">A</span>
+      <span>Authenticator</span>
+    </a>
+    <div class="auth__heading">
+      <p class="auth__eyebrow">GET STARTED</p>
+      <h1 id="register-title">Create your account</h1>
+      <p class="auth__subtitle">One secure place for your authenticator codes.</p>
+    </div>
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      @if (errorMessage()) {
+        <p class="auth__form-error" role="alert">{{ errorMessage() }}</p>
+      }
+      <label for="email">Email address</label>
+      <input
+        id="email"
+        type="email"
+        autocomplete="email"
+        formControlName="email"
+        placeholder="you@example.com"
+        [class.invalid]="emailError()"
+      />
+      @if (emailError()) {
+        <p class="auth__field-error" role="alert">{{ emailError() }}</p>
+      } @else if (form.controls.email.touched && form.controls.email.invalid) {
+        <p class="auth__field-error">Enter a valid email address.</p>
+      }
+      <label for="password">Password</label>
+      <div class="auth__password-input">
+        <input
+          id="password"
+          [type]="showPassword() ? 'text' : 'password'"
+          autocomplete="new-password"
+          formControlName="password"
+          placeholder="At least 8 characters"
+        />
+        <button
+          class="auth__visibility-button"
+          type="button"
+          (click)="showPassword.update((value) => !value)"
+          [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+        >
+          {{ showPassword() ? 'Hide' : 'Show' }}
+        </button>
+      </div>
+      @if (form.controls.password.touched && form.controls.password.invalid) {
+        <p class="auth__field-error">Use at least 8 characters.</p>
+      }
+      <label for="confirmPassword">Confirm password</label>
+      <div class="auth__password-input">
+        <input
+          id="confirmPassword"
+          [type]="showConfirmation() ? 'text' : 'password'"
+          autocomplete="new-password"
+          formControlName="confirmPassword"
+          placeholder="Re-enter your password"
+        />
+        <button
+          class="auth__visibility-button"
+          type="button"
+          (click)="showConfirmation.update((value) => !value)"
+          [attr.aria-label]="showConfirmation() ? 'Hide password' : 'Show password'"
+        >
+          {{ showConfirmation() ? 'Hide' : 'Show' }}
+        </button>
+      </div>
+      @if (form.controls.confirmPassword.touched && form.hasError('passwordMismatch')) {
+        <p class="auth__field-error">Passwords do not match.</p>
+      }
+      <button class="auth__submit-button" type="submit" [disabled]="pending()">
+        @if (pending()) {
+          <span class="auth__spinner" aria-hidden="true"></span> Creating account…
+        } @else {
+          Create account
+        }
+      </button>
+    </form>
+    <p class="auth__form-footer">
+      Already have an account? <a routerLink="/login" queryParamsHandling="preserve">Sign in</a>
+    </p>
+  </section>
+</main>

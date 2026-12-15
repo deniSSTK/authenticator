@@ -7,7 +7,7 @@ Authenticator is a B2B2C two-factor authentication (2FA) project based on RFC 62
 - **Backend** - The Axum server reads configuration from environment variables, opens a PostgreSQL connection pool at startup, and serves `GET /healthz`. The health endpoint returns `{"status":"ok"}` as a liveness check.
 - **Authentication** - The `register`, `login`, `refresh`, and `me` routes are wired with typed response DTOs and shared JSON errors. They return `501 Not Implemented` after any initial input checks. An SQL insert for users exists, and the registration service has draft types. Password hashing, token issuance, and session management are pending.
 - **Database** - Docker Compose configures PostgreSQL 18. The initial migration defines `users`, `user_sessions`, `applications`, `api_keys`, and `totp_enrollments`. The `connect_sessions` table and `applications.webhook_secret` are planned.
-- **Frontend** - `frontend/` is a placeholder for the planned Angular client. The DTOs below are intended for frontend mocks.
+- **Frontend** - `frontend/` is a standalone Angular application with login and registration pages, cookie-based auth state, and a development-only in-memory auth mock. The backend auth routes are still stubs, so use the mock for local frontend development.
 - **Integration demo** - `integration-demo/` is a Git submodule for a planned example application. Its pinned revision currently contains a license only.
 - **Integrations** - TOTP verification, enrollment, and webhooks are planned.
 
@@ -16,7 +16,7 @@ Authenticator is a B2B2C two-factor authentication (2FA) project based on RFC 62
 - **Backend** - Rust (2024 edition), Axum 0.8, and Tokio.
 - **Database** - PostgreSQL 18 and SQLx 0.9.1.
 - **Cryptography** - Argon2id for password hashing, AES-256-GCM for envelope encryption, HMAC-SHA256 for webhook signatures, and `totp-rs` for TOTP are planned.
-- **Frontend** - Angular is planned.
+- **Frontend** - Angular with standalone components, strict TypeScript, reactive forms, and Angular Router.
 
 ## Planned frontend
 
@@ -52,7 +52,9 @@ authenticator/
 │       ├── state.rs           # Shared PostgreSQL pool
 │       └── main.rs            # HTTP server entry point
 ├── frontend/
-│   └── .gitkeep              # Placeholder for the Angular client
+│   ├── angular.json
+│   ├── package.json
+│   └── src/app/               # Auth, guards, interceptors, API models, and vault placeholder
 └── integration-demo/         # Git submodule for an example integration
 ```
 
@@ -389,6 +391,15 @@ For example, an email lookup that cannot find an account may return `{ "success"
 For frontend development, the mock can simulate the session in memory. Include `/v1/auth/me` with and without a valid session, an expired access token followed by successful refresh, and logout followed by `401 UNAUTHORIZED` from `/v1/auth/me`. Include empty and populated lists and connect links in pending, expired, and consumed states. Generate code expiry timestamps relative to the mock clock so the vault countdown works during development.
 
 ## Local development
+
+Run the frontend with its development mock from `frontend/`.
+
+```bash
+cd frontend
+npm start
+```
+
+The mock includes the demo account `demo@authenticator.dev` with password `Password123!`. It keeps users and session state in memory and is disabled in production builds.
 
 Use Rust and Cargo, Docker Compose, and the SQLx CLI with PostgreSQL support. The server requires PostgreSQL at startup and reads `DATABASE_URL` and `KEY_ENCRYPTION_KEY` from the environment. `BIND_ADDR` defaults to `127.0.0.1:3000`. The example key is a placeholder for the planned encryption feature. From the repository root, create the local environment files and start PostgreSQL. If the files already exist, keep your local settings and make sure the credentials and port match `DATABASE_URL`.
 
