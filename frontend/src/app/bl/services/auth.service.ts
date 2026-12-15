@@ -1,14 +1,16 @@
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpErrorResponse } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { catchError, finalize, map, Observable, of, tap, throwError } from 'rxjs';
-import { ApiError, ApiSuccess, AuthSession, AuthUser, Credentials } from '../models/api.models';
+import { AuthApiService } from '../../dal/api/auth-api.service';
+import { ApiError, ApiResponse, AuthSessionDto } from '../../dal/dto/api.dto';
+import { AuthError, AuthSession, Credentials, User } from '../models/auth.models';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  private readonly http = inject(HttpClient);
+  private readonly api = inject(AuthApiService);
   private readonly router = inject(Router);
-  private readonly userState = signal<AuthUser | null>(null);
+  private readonly userState = signal<User | null>(null);
   private readonly authenticatedState = signal(false);
   private readonly initializedState = signal(false);
 
@@ -18,8 +20,12 @@ export class AuthService {
   readonly logoutFailed = signal(false);
 
   checkSession(): Observable<void> {
-    return this.http.get<ApiSuccess<null>>('/v1/auth/me').pipe(
-      tap(() => this.authenticatedState.set(true)),
+    return this.api.me().pipe(
+      tap((response) => {
+        if (response.success) {
+          this.authenticatedState.set(true);
+        }
+      }),
       map(() => undefined),
       catchError((error: unknown) => {
         if (error instanceof HttpErrorResponse && error.status === 401) {
@@ -33,20 +39,20 @@ export class AuthService {
   }
 
   register(credentials: Credentials, returnUrl?: string): Observable<AuthSession> {
-    return this.authenticate('/v1/auth/register', credentials, returnUrl);
+    return this.authenticate(this.api.register(credentials), returnUrl);
   }
 
   login(credentials: Credentials, returnUrl?: string): Observable<AuthSession> {
-    return this.authenticate('/v1/auth/login', credentials, returnUrl);
+    return this.authenticate(this.api.login(credentials), returnUrl);
   }
 
   refresh(): Observable<void> {
-    return this.http.post<ApiSuccess<null>>('/v1/auth/refresh', null).pipe(map(() => undefined));
+    return this.api.refresh().pipe(map(() => undefined));
   }
 
   logout(): Observable<void> {
     this.logoutFailed.set(false);
-    return this.http.post<ApiSuccess<null>>('/v1/auth/logout', null).pipe(
+    return this.api.logout().pipe(
       map(() => undefined),
       catchError((error: unknown) => {
         this.logoutFailed.set(true);
@@ -72,13 +78,45 @@ export class AuthService {
     }
   }
 
+  mapError(error: unknown): AuthError {
+    if (error instanceof HttpErrorResponse) {
+      const body = error.error as Partial<ApiError>;
+      if (body.code) {
+        return {
+          code: body.code,
+          target: body.target,
+        };
+      }
+    }
+    if (typeof error === 'object' && error !== null) {
+      const body = error as Partial<ApiError>;
+      if (body.code) {
+        return {
+          code: body.code,
+          target: body.target,
+        };
+      }
+    }
+    return { code: 'INTERNAL_ERROR' };
+  }
+
   private authenticate(
-    endpoint: string,
-    credentials: Credentials,
+    response$: Observable<ApiResponse<AuthSessionDto>>,
     returnUrl?: string,
   ): Observable<AuthSession> {
-    return this.http.post<ApiSuccess<AuthSession>>(endpoint, credentials).pipe(
-      map((response) => response.data),
+    return response$.pipe(
+      map((response) => {
+        if (!response.success) {
+          throw response;
+        }
+        return {
+          user: {
+            id: response.data.user.id,
+            email: response.data.user.email,
+          },
+        };
+      }),
+      catchError((error: unknown) => throwError(() => this.mapError(error))),
       tap((session) => {
         this.logoutFailed.set(false);
         this.userState.set(session.user);

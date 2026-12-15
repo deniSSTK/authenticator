@@ -1,9 +1,8 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { AuthService } from '../../core/services/auth.service';
-import { ApiError } from '../../core/models/api.models';
+import { AuthError } from '../../../bl/models/auth.models';
+import { AuthService } from '../../../bl/services/auth.service';
 
 @Component({
   selector: 'app-login',
@@ -33,7 +32,7 @@ export class LoginComponent {
     this.pending.set(true);
     this.authService.login(this.form.getRawValue(), this.route.snapshot.queryParamMap.get('returnUrl') ?? undefined)
       .subscribe({
-        error: (error: unknown) => {
+        error: (error: AuthError) => {
           this.errorMessage.set(this.messageFor(error));
           this.pending.set(false);
         },
@@ -41,12 +40,11 @@ export class LoginComponent {
       });
   }
 
-  private messageFor(error: unknown): string {
-    const body = error instanceof HttpErrorResponse ? error.error as Partial<ApiError> : null;
-    if (body?.code === 'UNAUTHORIZED' && body.target === 'CREDENTIALS') {
+  private messageFor(error: AuthError): string {
+    if (error.code === 'UNAUTHORIZED' && error.target === 'CREDENTIALS') {
       return 'Invalid email or password.';
     }
-    if (body?.code === 'BAD_REQUEST') {
+    if (error.code === 'BAD_REQUEST') {
       return 'Please check your input and try again.';
     }
     return 'Unexpected server error. Please try again later.';

@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { AuthService } from '../../core/services/auth.service';
+import { AuthService } from '../../../bl/services/auth.service';
 
 @Component({
   selector: 'app-vault',

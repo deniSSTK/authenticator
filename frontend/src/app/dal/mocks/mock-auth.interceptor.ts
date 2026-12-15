@@ -1,9 +1,9 @@
 import { HttpErrorResponse, HttpInterceptorFn, HttpResponse } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { delay, mergeMap, of, throwError, timer } from 'rxjs';
-import { ApiError, AuthUser, Credentials } from '../models/api.models';
+import { ApiError, AuthUserDto, CredentialsDto } from '../dto/api.dto';
 
-type MockUser = AuthUser & { password: string };
+type MockUser = AuthUserDto & { password: string };
 
 @Injectable({ providedIn: 'root' })
 export class MockAuthState {
@@ -12,7 +12,7 @@ export class MockAuthState {
   ];
   hasValidAccessToken = false;
   hasValidRefreshToken = false;
-  activeUser: AuthUser | null = null;
+  activeUser: AuthUserDto | null = null;
 }
 
 export const mockAuthInterceptor: HttpInterceptorFn = (request, next) => {
@@ -30,7 +30,7 @@ export const mockAuthInterceptor: HttpInterceptorFn = (request, next) => {
     ));
 
   if (request.method === 'POST' && pathname === '/v1/auth/register') {
-    const credentials = request.body as Partial<Credentials> | null;
+    const credentials = request.body as Partial<CredentialsDto> | null;
     if (
       !credentials ||
       !isValidEmail(credentials.email) ||
@@ -52,7 +52,7 @@ export const mockAuthInterceptor: HttpInterceptorFn = (request, next) => {
   }
 
   if (request.method === 'POST' && pathname === '/v1/auth/login') {
-    const credentials = request.body as Partial<Credentials> | null;
+    const credentials = request.body as Partial<CredentialsDto> | null;
     const email = typeof credentials?.email === 'string' ? credentials.email.trim().toLowerCase() : '';
     const password = typeof credentials?.password === 'string' ? credentials.password : '';
     const user = state.users.find((candidate) =>

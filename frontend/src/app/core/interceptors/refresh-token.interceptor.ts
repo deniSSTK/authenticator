@@ -1,8 +1,9 @@
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { catchError, finalize, Observable, shareReplay, switchMap, throwError } from 'rxjs';
-import { ApiError } from '../models/api.models';
-import { AuthService } from '../services/auth.service';
+import { AuthService } from '../../bl/services/auth.service';
+import { AuthApiService } from '../../dal/api/auth-api.service';
+import { ApiError } from '../../dal/dto/api.dto';
 
 const publicAuthEndpoints = new Set([
   '/v1/auth/login',
@@ -15,6 +16,7 @@ let refreshInFlight$: Observable<unknown> | null = null;
 
 export const refreshTokenInterceptor: HttpInterceptorFn = (request, next) => {
   const authService = inject(AuthService);
+  const authApi = inject(AuthApiService);
   const pathname = new URL(request.url, window.location.origin).pathname;
 
   return next(request).pipe(
@@ -30,7 +32,7 @@ export const refreshTokenInterceptor: HttpInterceptorFn = (request, next) => {
       }
 
       if (!refreshInFlight$) {
-        refreshInFlight$ = authService.refresh().pipe(
+        refreshInFlight$ = authApi.refresh().pipe(
           catchError((refreshError: unknown) => {
             authService.handleRefreshFailure(refreshError);
             return throwError(() => refreshError);

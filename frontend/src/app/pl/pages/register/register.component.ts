@@ -1,9 +1,8 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { ApiError } from '../../core/models/api.models';
-import { AuthService } from '../../core/services/auth.service';
+import { AuthError } from '../../../bl/models/auth.models';
+import { AuthService } from '../../../bl/services/auth.service';
 
 const passwordsMatch: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
   const password = control.get('password')?.value;
@@ -45,7 +44,7 @@ export class RegisterComponent {
       { email, password },
       this.route.snapshot.queryParamMap.get('returnUrl') ?? undefined,
     ).subscribe({
-      error: (error: unknown) => {
+      error: (error: AuthError) => {
         this.mapError(error);
         this.pending.set(false);
       },
@@ -53,13 +52,12 @@ export class RegisterComponent {
     });
   }
 
-  private mapError(error: unknown): void {
-    const body = error instanceof HttpErrorResponse ? error.error as Partial<ApiError> : null;
-    if (body?.code === 'ALREADY_EXISTS' && body.target === 'EMAIL') {
+  private mapError(error: AuthError): void {
+    if (error.code === 'ALREADY_EXISTS' && error.target === 'EMAIL') {
       this.emailError.set('An account with this email already exists.');
       return;
     }
-    this.errorMessage.set(body?.code === 'BAD_REQUEST'
+    this.errorMessage.set(error.code === 'BAD_REQUEST'
       ? 'Please provide a valid email and password.'
       : 'Unexpected server error. Please try again later.');
   }
