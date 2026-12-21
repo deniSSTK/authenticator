@@ -2,13 +2,14 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { catchError, finalize, map, Observable, of, tap, throwError } from 'rxjs';
-import { AuthApiService } from '../../dal/api/auth-api.service';
-import { ApiError, ApiResponse, AuthSessionDto } from '../../dal/dto/api.dto';
-import { AuthError, AuthSession, Credentials, User } from '../models/auth.models';
+import { ApiError, ApiResponse } from '../../../shared/api/api.dto';
+import { AuthSessionDto } from '../data/http/auth.dto';
+import { AuthHttpRepository } from '../data/http/auth.http-repository';
+import { AuthError, AuthSession, Credentials, User } from '../domain/auth.models';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  private readonly api = inject(AuthApiService);
+  private readonly api = inject(AuthHttpRepository);
   private readonly router = inject(Router);
   private readonly userState = signal<User | null>(null);
   private readonly authenticatedState = signal(false);

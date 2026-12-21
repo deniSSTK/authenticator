@@ -1,7 +1,8 @@
 import { HttpErrorResponse, HttpInterceptorFn, HttpResponse } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { delay, mergeMap, of, throwError, timer } from 'rxjs';
-import { ApiError, AuthUserDto, CredentialsDto } from '../dto/api.dto';
+import { ApiError } from '../../../../shared/api/api.dto';
+import { AuthUserDto, CredentialsDto } from '../http/auth.dto';
 
 type MockUser = AuthUserDto & { password: string };
 

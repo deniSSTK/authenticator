@@ -1,8 +1,8 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { AuthError } from '../../../bl/models/auth.models';
-import { AuthService } from '../../../bl/services/auth.service';
+import { AuthError } from '../../../domain/auth.models';
+import { AuthService } from '../../../service/auth.service';
 
 @Component({
   selector: 'app-login',

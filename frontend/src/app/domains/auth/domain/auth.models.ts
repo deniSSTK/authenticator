@@ -1,4 +1,4 @@
-import { ApiErrorCode, ApiErrorTarget } from '../../dal/dto/api.dto';
+import { ApiErrorCode, ApiErrorTarget } from '../../../shared/api/api.dto';
 
 export type User = {
   id: string;

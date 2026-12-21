@@ -1,14 +1,11 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import {
-  ApiResponse,
-  AuthSessionDto,
-  CredentialsDto,
-} from '../dto/api.dto';
+import { ApiResponse } from '../../../../shared/api/api.dto';
+import { AuthSessionDto, CredentialsDto } from './auth.dto';
 
 @Injectable({ providedIn: 'root' })
-export class AuthApiService {
+export class AuthHttpRepository {
   private readonly http = inject(HttpClient);
 
   register(credentials: CredentialsDto): Observable<ApiResponse<AuthSessionDto>> {
